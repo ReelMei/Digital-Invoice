@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../db.js';
 import { calculateTotals } from '../lib/money.js';
+import { getBusiness } from '../config/business.js';
 
 const router = Router();
 
@@ -19,9 +20,11 @@ router.get('/:publicId', async (req, res) => {
   }
 
   const totals = calculateTotals(order);
+  
 
   res.json({
     invoiceNumber: order.invoiceNumber,
+    business: getBusiness(),
     brand: order.brand,
     status: order.status,
     issuedAt: order.createdAt,
