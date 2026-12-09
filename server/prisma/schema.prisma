@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Brand {
+  BEADS
+  SHOES
+  OTHER
+}
+
+enum OrderStatus {
+  AWAITING_DEPOSIT
+  IN_PRODUCTION
+  READY
+  PAID_IN_FULL
+  DELIVERED
+}
+
+enum DiscountType {
+  PERCENT
+  FIXED
+}
+
+enum PaymentType {
+  DEPOSIT
+  BALANCE
+}
+
+model Client {
+  id        Int      @id @default(autoincrement())
+  name      String
+  phone     String
+  email     String?
+  address   String?
+  createdAt DateTime @default(now())
+  orders    Order[]
+}
+
+model Order {
+  id                Int          @id @default(autoincrement())
+  invoiceNumber     String       @unique
+  publicId          String       @unique @default(uuid())
+  clientId          Int
+  client            Client       @relation(fields: [clientId], references: [id])
+  brand             Brand
+  status            OrderStatus  @default(AWAITING_DEPOSIT)
+  depositPercent    Int          @default(75)
+  discountLabel     String?
+  discountType      DiscountType?
+  discountValue     Int          @default(0)
+  estimatedReadyAt  DateTime?
+  notes             String?
+  createdAt         DateTime     @default(now())
+  updatedAt         DateTime     @updatedAt
+  items             OrderItem[]
+  payments          Payment[]
+
+  @@index([clientId])
+}
+
+model OrderItem {
+  id          Int    @id @default(autoincrement())
+  orderId     Int
+  order       Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Int
+  unitPrice   Int
+
+  @@index([orderId])
+}
+
+model Payment {
+  id        Int         @id @default(autoincrement())
+  orderId   Int
+  order     Order       @relation(fields: [orderId], references: [id])
+  amount    Int
+  type      PaymentType
+  method    String?
+  reference String?
+  note      String?
+  paidAt    DateTime    @default(now())
+
+  @@index([orderId])
+}
