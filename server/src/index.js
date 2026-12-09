@@ -6,6 +6,9 @@ import ordersRouter from './routes/orders.js';
 import invoicesRouter from './routes/invoices.js';
 import authRouter from './routes/auth.js';
 import { requireAdmin } from './middleware/auth.js';
+import clientsRouter from './routes/client.js';
+import { getBusiness } from './config/business.js';
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -15,6 +18,11 @@ app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/orders', requireAdmin, ordersRouter);
 app.use('/api/invoices', invoicesRouter);
+app.use('/api/clients', requireAdmin, clientsRouter);
+app.get('/api/business', requireAdmin, (req, res) => {
+  const { name, tagline } = getBusiness();
+  res.json({ name, tagline });
+});
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });

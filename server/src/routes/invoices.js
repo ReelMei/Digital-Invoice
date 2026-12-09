@@ -27,6 +27,7 @@ router.get('/:publicId', async (req, res) => {
     business: getBusiness(),
     brand: order.brand,
     status: order.status,
+    updatedAt: order.updatedAt,
     issuedAt: order.createdAt,
     estimatedReadyAt: order.estimatedReadyAt,
     client: { name: order.client.name, address: order.client.address },
