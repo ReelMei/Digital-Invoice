@@ -1,6 +1,7 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import { prisma } from './db.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -10,6 +11,16 @@ app.use(express.json());
 
 app.get('/api/health', (req, res) => {
   res.json({ status: 'ok' });
+});
+
+app.get('/api/health/db', async (req, res) => {
+  try {
+    const clients = await prisma.client.count();
+    res.json({ status: 'ok', clients });
+  } catch (err) {
+    console.error(err);
+    res.status(500).json({ status: 'error', message: 'Database connection failed' });
+  }
 });
 
 app.listen(PORT, () => {
