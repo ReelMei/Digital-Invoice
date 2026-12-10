@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.js",
-    "start": "prisma migrate deploy && tsx src/index.js",
+   "start": "tsx src/index.js",
     "generate": "prisma generate",
     "migrate": "prisma migrate deploy"
   },
