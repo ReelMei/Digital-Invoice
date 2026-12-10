@@ -51,7 +51,8 @@ app.get('/api/health', (req, res) => {
 app.get('/api/health/db', async (req, res) => {
   try {
     const clients = await prisma.client.count();
-    res.json({ status: 'ok', clients });
+    const drafts = await prisma.draft.count();
+    res.json({ status: 'ok', clients, drafts });
   } catch (err) {
     console.error(err);
     res.status(500).json({ status: 'error', message: 'Database connection failed' });
