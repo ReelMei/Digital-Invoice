@@ -10,6 +10,12 @@ import clientsRouter from './routes/client.js';
 import { getBusiness } from './config/business.js';
 import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const clientDist = path.join(__dirname, '../../client/dist');
 
 
 const app = express();
@@ -49,6 +55,15 @@ app.get('/api/health/db', async (req, res) => {
     res.status(500).json({ status: 'error', message: 'Database connection failed' });
   }
 });
+
+app.use('/api', (req, res) => res.status(404).json({ error: 'Not found' }));
+
+if (process.env.NODE_ENV === 'production') {
+  app.use(express.static(clientDist));
+  app.get('/{*splat}', (req, res) => {
+    res.sendFile(path.join(clientDist, 'index.html'));
+  });
+}
 
 app.listen(PORT, () => {
   console.log(`Server running on port ${PORT}`);
