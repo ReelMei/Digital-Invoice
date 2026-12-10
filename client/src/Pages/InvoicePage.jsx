@@ -300,7 +300,7 @@ export default function InvoicePage() {
 
         <footer className="flex flex-wrap items-center justify-between gap-4 px-1 py-3 sm:py-4">
           <div>
-            <p className="font-semibold">Thank you for supporting handmade.</p>
+            <p className="font-semibold">Thank you for supporting Rokiberry.</p>
             <p className="text-sm text-muted">Questions about your order? I'm happy to help.</p>
           </div>
           {whatsappLink && (
