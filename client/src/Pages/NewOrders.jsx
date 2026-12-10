@@ -1,20 +1,24 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { api, clearToken } from '../Lib/api';
 import { calculateTotals, nairaToKobo } from '../Lib/money';
 import { formatNaira } from '../Lib/Format';
 
 const emptyItem = () => ({ description: '', quantity: '1', price: '' });
+const emptyClient = () => ({ name: '', phone: '', email: '', address: '' });
 const inputClass =
   'w-full rounded-md border border-line bg-white px-2.5 py-2 text-xs text-ink focus:outline-none focus:ring-2 focus:ring-brand/20';
 
 export default function NewOrderPage() {
   const navigate = useNavigate();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const draftParam = searchParams.get('draft');
+
   const [mode, setMode] = useState('existing');
   const [search, setSearch] = useState('');
   const [results, setResults] = useState([]);
   const [selected, setSelected] = useState(null);
-  const [newClient, setNewClient] = useState({ name: '', phone: '', email: '', address: '' });
+  const [newClient, setNewClient] = useState(emptyClient());
   const [brand, setBrand] = useState('BEADS');
   const [items, setItems] = useState([emptyItem()]);
   const [discountLabel, setDiscountLabel] = useState('');
@@ -29,6 +33,9 @@ export default function NewOrderPage() {
   const [copied, setCopied] = useState(false);
   const [business, setBusiness] = useState(null);
   const [businessError, setBusinessError] = useState('');
+  const [draftId, setDraftId] = useState(draftParam);
+  const [savingDraft, setSavingDraft] = useState(false);
+  const [draftMessage, setDraftMessage] = useState('');
 
   useEffect(() => {
     api('/business')
@@ -49,6 +56,39 @@ export default function NewOrderPage() {
     return () => clearTimeout(timer);
   }, [search, mode]);
 
+  // Load a saved draft when the page opens with ?draft=ID
+  useEffect(() => {
+    if (!draftParam) return;
+    let cancelled = false;
+    api(`/drafts/${draftParam}`)
+      .then(({ data }) => {
+        if (cancelled) return;
+        setMode(data.mode ?? 'existing');
+        setSelected(data.selected ?? null);
+        setNewClient(data.newClient ?? emptyClient());
+        setBrand(data.brand ?? 'BEADS');
+        setItems(data.items?.length ? data.items : [emptyItem()]);
+        setDiscountLabel(data.discountLabel ?? '');
+        setDiscountType(data.discountType ?? 'PERCENT');
+        setDiscountValue(data.discountValue ?? '');
+        setDepositPercent(data.depositPercent ?? '75');
+        setReadyDate(data.readyDate ?? '');
+        setNotes(data.notes ?? '');
+      })
+      .catch(() => {
+        if (!cancelled) setError('Could not load this draft. It may have been deleted.');
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [draftParam]);
+
+  // Clicking "New order" while a draft is open should give a fresh, empty form
+  useEffect(() => {
+    if (!draftParam && draftId) resetForm();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draftParam]);
+
   const parsedItems = items.map((i) => ({
     description: i.description.trim(),
     quantity: parseInt(i.quantity, 10) || 0,
@@ -68,9 +108,68 @@ export default function NewOrderPage() {
     setItems((list) => list.map((item, i) => (i === index ? { ...item, [field]: value } : item)));
   }
 
+  function resetForm() {
+    setDraftId(null);
+    setDraftMessage('');
+    setError('');
+    setCreated(null);
+    setMode('existing');
+    setSearch('');
+    setResults([]);
+    setSelected(null);
+    setNewClient(emptyClient());
+    setBrand('BEADS');
+    setItems([emptyItem()]);
+    setDiscountLabel('');
+    setDiscountType('PERCENT');
+    setDiscountValue('');
+    setDepositPercent('75');
+    setReadyDate('');
+    setNotes('');
+  }
+
   function logout() {
     clearToken();
     navigate('/admin/login');
+  }
+
+  async function saveDraft() {
+    setError('');
+    setDraftMessage('');
+    setSavingDraft(true);
+
+    const clientName = mode === 'existing' ? selected?.name : newClient.name;
+    const body = {
+      title: clientName?.trim() || 'Untitled draft',
+      data: {
+        mode,
+        selected,
+        newClient,
+        brand,
+        items,
+        discountLabel,
+        discountType,
+        discountValue,
+        depositPercent,
+        readyDate,
+        notes,
+      },
+    };
+
+    try {
+      if (draftId) {
+        await api(`/drafts/${draftId}`, { method: 'PUT', body });
+      } else {
+        const draft = await api('/drafts', { method: 'POST', body });
+        setDraftId(String(draft.id));
+        setSearchParams({ draft: String(draft.id) }, { replace: true });
+      }
+      setDraftMessage('Draft saved.');
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setSavingDraft(false);
+    }
   }
 
   async function handleSubmit(e) {
@@ -121,6 +220,18 @@ export default function NewOrderPage() {
     setSaving(true);
     try {
       const { order } = await api('/orders', { method: 'POST', body });
+
+      // The order exists now, so the saved draft is no longer needed.
+      if (draftId) {
+        await api(`/drafts/${draftId}`, { method: 'DELETE' })
+          .then(() => {
+            setDraftId(null);
+            setDraftMessage('');
+            setSearchParams({}, { replace: true });
+          })
+          .catch(() => {});
+      }
+
       setCreated(order);
     } catch (err) {
       setError(err.message);
@@ -179,6 +290,13 @@ export default function NewOrderPage() {
           >
             <NavIcon type="new" />
             New order
+          </Link>
+          <Link
+            to="/admin#drafts"
+            className="mt-2 flex items-center gap-2 rounded-md px-3 py-2 text-sm text-muted transition hover:bg-cream hover:text-ink"
+          >
+            <NavIcon type="draft" />
+            Saved drafts
           </Link>
           <div className="mt-5 border-t border-line pt-4">
             <p className="text-[11px] text-muted">Private workspace</p>
@@ -588,19 +706,24 @@ export default function NewOrderPage() {
             )}
             <button
               type="submit"
-              disabled={saving}
+              disabled={saving || savingDraft}
               className="mt-4 w-full rounded-md bg-brand py-2.5 text-xs font-semibold text-white transition hover:bg-brand/90 disabled:opacity-60"
             >
               {saving ? 'Creating…' : 'Generate invoice'}
             </button>
             <button
               type="button"
-              disabled
-              title="Draft saving is not available yet"
-              className="mt-1.5 w-full cursor-not-allowed rounded-md border border-line py-2 text-xs font-medium text-muted opacity-70"
+              onClick={saveDraft}
+              disabled={savingDraft || saving}
+              className="mt-1.5 w-full rounded-md border border-line py-2 text-xs font-medium transition hover:bg-cream disabled:opacity-60"
             >
-              Save draft
+              {savingDraft ? 'Saving…' : draftId ? 'Update draft' : 'Save draft'}
             </button>
+            {draftMessage && (
+              <p className="mt-2 text-[10px] text-brand" role="status">
+                {draftMessage}
+              </p>
+            )}
             <p className="mt-2 text-[10px] leading-relaxed text-muted">
               You can review the invoice before sharing it.
             </p>
@@ -666,6 +789,12 @@ function NavIcon({ type }) {
       </>
     ),
     new: <path d="M10 4v12M4 10h12" />,
+    draft: (
+      <>
+        <path d="M5 3.5h7l3 3V16.5H5v-13Z" />
+        <path d="M12 3.5v3h3M7.5 10h5M7.5 13h5" />
+      </>
+    ),
     logout: <path d="M8 4H4.5v12H8m3-3 3-3-3-3m3 3H7" />,
     check: <path d="m4 10 4 4 8-8" />,
     delete: (

@@ -12,6 +12,7 @@ import helmet from 'helmet';
 import rateLimit from 'express-rate-limit';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import draftsRouter from './routes/drafts.js';
 
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -37,6 +38,7 @@ app.use('/api/auth', authRouter);
 app.use('/api/orders', requireAdmin, ordersRouter);
 app.use('/api/invoices', invoicesRouter);
 app.use('/api/clients', requireAdmin, clientsRouter);
+app.use('/api/drafts', requireAdmin, draftsRouter);
 app.get('/api/business', requireAdmin, (req, res) => {
   const { name, tagline } = getBusiness();
   res.json({ name, tagline });

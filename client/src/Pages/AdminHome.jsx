@@ -13,6 +13,9 @@ export default function AdminHome() {
   const [business, setBusiness] = useState(null);
   const [businessError, setBusinessError] = useState('');
   const [error, setError] = useState('');
+  const [drafts, setDrafts] = useState(null);
+  const [draftError, setDraftError] = useState('');
+  const [deletingDraftId, setDeletingDraftId] = useState(null);
   const [filter, setFilter] = useState('ALL');
   const [search, setSearch] = useState('');
   const [copiedId, setCopiedId] = useState(null);
@@ -25,7 +28,32 @@ export default function AdminHome() {
     api('/business')
       .then(setBusiness)
       .catch((err) => setBusinessError(err.message));
+
+    api('/drafts')
+      .then(setDrafts)
+      .catch((err) => setDraftError(err.message));
   }, []);
+
+  useEffect(() => {
+    if (window.location.hash !== '#drafts') return;
+    const timer = window.setTimeout(() => {
+      document.getElementById('drafts')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  async function deleteDraft(draftId) {
+    setDeletingDraftId(draftId);
+    setDraftError('');
+    try {
+      await api(`/drafts/${draftId}`, { method: 'DELETE' });
+      setDrafts((list) => (list || []).filter((draft) => draft.id !== draftId));
+    } catch (err) {
+      setDraftError(err.message);
+    } finally {
+      setDeletingDraftId(null);
+    }
+  }
 
   const stats = useMemo(() => {
     const list = orders || [];
@@ -110,6 +138,23 @@ export default function AdminHome() {
             </svg>
             New order
           </Link>
+          <Link
+            to="/admin#drafts"
+            className="mt-2 flex items-center justify-between rounded-md px-3 py-2 text-sm text-muted transition hover:bg-cream hover:text-ink"
+          >
+            <span className="flex items-center gap-2">
+              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                <path d="M5 3.5h7l3 3V16.5H5v-13Z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+                <path d="M12 3.5v3h3M7.5 10h5M7.5 13h5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              Saved drafts
+            </span>
+            {drafts && drafts.length > 0 && (
+              <span className="rounded-full bg-brand-soft px-1.5 py-0.5 text-[10px] font-semibold text-brand">
+                {drafts.length}
+              </span>
+            )}
+          </Link>
           <div className="mt-5 border-t border-line pt-4">
             <p className="text-[11px] text-muted">Private workspace</p>
           </div>
@@ -170,6 +215,54 @@ export default function AdminHome() {
             hint="Across all orders"
             className="col-span-2 md:col-span-1"
           />
+        </section>
+
+        <section id="drafts" className="mt-6 scroll-mt-6 rounded-xl border border-line bg-white">
+          <div className="flex items-center justify-between px-4 py-4 sm:px-5">
+            <div>
+              <h2 className="text-lg font-semibold leading-tight">Saved drafts</h2>
+              <p className="mt-1 text-[11px] text-muted">
+                Unfinished orders you can continue later
+              </p>
+            </div>
+            {drafts && <span className="text-xs font-semibold text-brand">{drafts.length}</span>}
+          </div>
+
+          {draftError && <p className="px-5 pb-4 text-sm text-red-700">{draftError}</p>}
+          {!drafts && !draftError && <p className="px-5 pb-4 text-sm text-muted">Loading drafts…</p>}
+          {drafts && drafts.length === 0 && (
+            <p className="border-t border-line px-5 py-4 text-sm text-muted">No saved drafts.</p>
+          )}
+          {drafts && drafts.length > 0 && (
+            <div className="divide-y divide-line border-t border-line">
+              {drafts.map((draft) => (
+                <div
+                  key={draft.id}
+                  className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5"
+                >
+                  <Link
+                    to={`/admin/orders/new?draft=${draft.id}`}
+                    className="min-w-0 flex-1 rounded-md text-left"
+                  >
+                    <p className="truncate text-sm font-semibold hover:text-brand">
+                      {draft.title || 'Untitled draft'}
+                    </p>
+                    <p className="mt-0.5 text-[10px] text-muted">
+                      Updated {formatDate(draft.updatedAt)}
+                    </p>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => deleteDraft(draft.id)}
+                    disabled={deletingDraftId === draft.id}
+                    className="shrink-0 rounded-md border border-line px-2.5 py-1.5 text-[11px] font-medium text-muted transition hover:border-red-200 hover:text-red-700 disabled:opacity-60"
+                  >
+                    {deletingDraftId === draft.id ? 'Deleting…' : 'Delete'}
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="mt-6 overflow-hidden rounded-xl border border-line bg-white">

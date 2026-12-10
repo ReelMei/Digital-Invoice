@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { formatNaira, formatDate, STATUS_LABELS } from '../Lib/Format.js';
+import { FaCloudDownloadAlt } from "react-icons/fa";
 
 const BRAND_LABELS = { BEADS: 'Beads', SHOES: 'Shoes', OTHER: 'Custom' };
 
@@ -86,11 +87,9 @@ export default function InvoicePage() {
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-white/70 focus:outline-none focus:ring-2 focus:ring-brand/30 sm:px-4 sm:text-sm print:hidden"
+              className="inline-flex items-center gap-2 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-ink transition hover:bg-white/70 focus:outline-none focus:ring-2 focus:ring-brand/30 sm:px-4 sm:text-sm print:hidden no-print"
             >
-              <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4 text-brand">
-                <path d="M10 2.5v9m0 0 3-3m-3 3-3-3M4 13v3.5h12V13" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
+              <FaCloudDownloadAlt className="h-3 w-3 sm:h-4 sm:w-4" />
               Download PDF
             </button>
           </div>

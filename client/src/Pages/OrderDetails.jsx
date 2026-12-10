@@ -4,6 +4,7 @@ import StatusPill from '../Components/StatusPill';
 import { api, clearToken } from '../Lib/api';
 import { formatDate, formatNaira } from '../Lib/Format';
 import { nairaToKobo } from '../Lib/money';
+import { FiHome } from "react-icons/fi";
 
 const BRAND_LABELS = { BEADS: 'Beads', SHOES: 'Shoes', OTHER: 'Other' };
 const PAYMENT_METHODS = ['Bank transfer', 'Cash', 'POS', 'Other'];
@@ -183,8 +184,8 @@ export default function OrderDetailsPage() {
       </aside>
 
       <main className="mx-auto max-w-[1160px] px-4 pb-24 pt-5 sm:px-6 sm:py-8 md:ml-[216px] md:px-8 md:pb-8 lg:px-10">
-        <Link to="/admin" className="text-xs font-medium text-brand hover:underline">
-          ← All orders
+        <Link to="/admin" className="text-xs font-medium text-brand ">
+          <FiHome className="mr-1 inline h-6 w-6" />
         </Link>
 
         {loadError ? (
