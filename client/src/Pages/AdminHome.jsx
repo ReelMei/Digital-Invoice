@@ -66,14 +66,9 @@ export default function AdminHome() {
 
   return (
     <div className="min-h-screen bg-[#f7f6f0] text-ink">
-      <aside className="flex items-center justify-between border-b border-line bg-white px-5 py-4 md:fixed md:inset-y-0 md:left-0 md:z-10 md:h-screen md:w-[216px] md:flex-col md:items-stretch md:border-b-0 md:border-r md:px-5 md:py-6">
+      <aside className="flex items-center justify-between border-b border-line bg-white px-5 py-4 md:fixed md:inset-y-0 md:left-0 md:z-10 md:h-screen md:w-54 md:flex-col md:items-stretch md:border-b-0 md:border-r md:px-5 md:py-6">
         <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-              <path d="m12 2.5 3.5 3.5L12 9.5 8.5 6 12 2.5Zm0 12 3.5 3.5-3.5 3.5-3.5-3.5 3.5-3.5ZM2.5 12 6 8.5 9.5 12 6 15.5 2.5 12Zm12 0L18 8.5l3.5 3.5L18 15.5 14.5 12Z" />
-              <circle cx="12" cy="12" r="1.5" />
-            </svg>
-          </div>
+          <img src="/logo.svg" alt="" className="h-10 w-[50px] shrink-0 rounded-lg object-contain" />
           <div>
             <p className="text-sm font-semibold leading-tight tracking-tight">
               {business?.name || (businessError ? 'Business name unavailable' : 'Loading business…')}
@@ -121,8 +116,9 @@ export default function AdminHome() {
         </nav>
 
         <button
+          type="button"
           onClick={logout}
-          className="rounded-md px-3 py-2 text-sm text-muted transition hover:bg-cream hover:text-ink md:mt-auto md:w-full md:border-t md:border-line md:rounded-none md:px-1 md:pt-4 md:text-left"
+          className="hidden rounded-md px-3 py-2 text-sm text-muted transition hover:bg-cream hover:text-ink md:mt-auto md:block md:w-full md:border-t md:border-line md:rounded-none md:px-1 md:pt-4 md:text-left"
         >
           <span className="inline-flex items-center gap-2">
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
@@ -133,8 +129,8 @@ export default function AdminHome() {
         </button>
       </aside>
 
-      <main className="mx-auto max-w-[1160px] px-4 py-6 sm:px-6 sm:py-8 md:ml-[216px] md:px-8 lg:px-10">
-        <header className="flex items-end justify-between gap-4">
+      <main className="mx-auto max-w-290 px-4 pb-24 pt-6 sm:px-6 sm:pt-8 md:ml-54 md:px-8 md:pb-8 lg:px-10">
+        <header className="flex flex-col items-stretch gap-4 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-brand">
               Workspace <span className="px-1 text-line">/</span> Orders
@@ -148,7 +144,7 @@ export default function AdminHome() {
           </div>
           <Link
             to="/admin/orders/new"
-            className="inline-flex shrink-0 items-center gap-2 rounded-md bg-brand px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand/90 sm:px-4 sm:text-sm"
+            className="inline-flex w-full shrink-0 items-center justify-center gap-2 rounded-md bg-brand px-3 py-2 text-xs font-semibold text-white shadow-sm transition hover:bg-brand/90 md:w-auto md:px-4 md:text-sm"
           >
             <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
               <path d="M10 4v12M4 10h12" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
@@ -157,7 +153,7 @@ export default function AdminHome() {
           </Link>
         </header>
 
-        <section aria-label="Order summary" className="mt-6 grid gap-3 sm:grid-cols-3">
+        <section aria-label="Order summary" className="mt-5 grid grid-cols-2 gap-3 sm:mt-6 md:grid-cols-3">
           <StatCard
             label="Awaiting deposit"
             value={String(stats.awaiting).padStart(2, '0')}
@@ -172,6 +168,7 @@ export default function AdminHome() {
             label="Total outstanding"
             value={formatNaira(stats.outstanding)}
             hint="Across all orders"
+            className="col-span-2 md:col-span-1"
           />
         </section>
 
@@ -289,32 +286,63 @@ export default function AdminHome() {
 
               <div className="space-y-3 px-4 pb-4 md:hidden">
                 {visible.map((o) => (
-                  <div key={o.id} className="rounded-lg border border-line p-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <button
-                          type="button"
-                          onClick={() => copyLink(o)}
-                          aria-label={`Copy link for invoice ${o.invoiceNumber}`}
-                          className="text-xs font-semibold text-brand"
-                        >
-                          {copiedId === o.id ? 'Copied' : o.invoiceNumber}
-                        </button>
-                        <p className="font-semibold">{o.clientName}</p>
-                        <p className="text-xs text-muted">{BRAND_LABELS[o.brand]}</p>
+                  <div key={o.id} className="rounded-lg border border-line bg-white p-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="min-w-0">
+                        <div className="text-xs">
+                          <button
+                            type="button"
+                            onClick={() => copyLink(o)}
+                            aria-label={`Copy link for invoice ${o.invoiceNumber}`}
+                            className="font-semibold text-brand"
+                          >
+                            {copiedId === o.id ? 'Copied' : o.invoiceNumber}
+                          </button>
+                          <span className="text-brand"> · {BRAND_LABELS[o.brand]}</span>
+                        </div>
+                        <p className="mt-1 truncate text-base font-semibold leading-tight">
+                          {o.clientName}
+                        </p>
                       </div>
-                      <StatusPill status={o.status} />
+                      <div className="flex shrink-0 items-center gap-1">
+                        <StatusPill status={o.status} />
+                        <Link
+                          to={`/admin/orders/${o.id}`}
+                          aria-label={`View order details for ${o.invoiceNumber}`}
+                          title="View order details"
+                          className="inline-flex rounded p-1 text-muted transition hover:text-brand focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-brand"
+                        >
+                          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+                            <path
+                              d="M2.5 10s2.7-5 7.5-5 7.5 5 7.5 5-2.7 5-7.5 5-7.5-5-7.5-5Z"
+                              stroke="currentColor"
+                              strokeWidth="1.4"
+                              strokeLinejoin="round"
+                            />
+                            <circle cx="10" cy="10" r="2.2" stroke="currentColor" strokeWidth="1.4" />
+                          </svg>
+                        </Link>
+                      </div>
                     </div>
-                    <div className="mt-3 flex justify-between text-xs">
-                      <span className="text-muted">Total {formatNaira(o.totals.total)}</span>
-                      <span className="font-medium">Owing {formatNaira(o.totals.outstanding)}</span>
+                    <div className="mt-4 grid grid-cols-3 gap-2">
+                      <div>
+                        <p className="text-xs text-muted">Total</p>
+                        <p className="mt-1 text-sm font-semibold">{formatNaira(o.totals.total)}</p>
+                      </div>
+                      <div>
+                        <p className="text-xs text-muted">Paid</p>
+                        <p className="mt-1 text-sm font-semibold">{formatNaira(o.totals.paid)}</p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-xs text-muted">Outstanding</p>
+                        <p className="mt-1 truncate text-sm font-semibold text-brand">
+                          {formatNaira(o.totals.outstanding)}
+                        </p>
+                      </div>
                     </div>
-                    <div className="mt-2 flex items-center justify-between text-xs text-muted">
-                      <span>Ready {formatDate(o.estimatedReadyAt)}</span>
-                      <Link to={`/admin/orders/${o.id}`} className="font-medium text-brand">
-                        Manage order
-                      </Link>
-                    </div>
+                    <p className="mt-3 text-xs text-muted">
+                      Ready date: {formatDate(o.estimatedReadyAt)}
+                    </p>
                   </div>
                 ))}
               </div>
@@ -327,13 +355,33 @@ export default function AdminHome() {
           )}
         </section>
       </main>
+
+      <nav className="fixed inset-x-0 bottom-0 z-20 grid grid-cols-2 border-t border-line bg-white px-2 pb-[env(safe-area-inset-bottom)] pt-1.5 md:hidden">
+        <Link to="/admin" aria-current="page" className="flex flex-col items-center gap-0.5 py-1 text-brand">
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+            <rect x="3" y="3" width="14" height="14" rx="2" stroke="currentColor" strokeWidth="1.4" />
+            <path d="M6 7h8M6 10h8M6 13h5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" />
+          </svg>
+          <span className="text-[10px] font-semibold">Orders</span>
+        </Link>
+        <button
+          type="button"
+          onClick={logout}
+          className="flex flex-col items-center gap-0.5 py-1 text-muted"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" fill="none" className="h-4 w-4">
+            <path d="M8 4H4.5v12H8m3-3 3-3-3-3m3 3H7" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="text-[10px]">Log out</span>
+        </button>
+      </nav>
     </div>
   );
 }
 
-function StatCard({ label, value, hint }) {
+function StatCard({ label, value, hint, className = '' }) {
   return (
-    <div className="rounded-lg border border-line bg-white px-4 py-3.5">
+    <div className={`rounded-lg border border-line bg-white px-4 py-3.5 ${className}`}>
       <p className="text-[11px] font-medium text-muted">{label}</p>
       <p className="mt-1 text-2xl font-bold leading-tight tracking-tight">{value}</p>
       <p className="mt-1 text-[10px] text-muted">{hint}</p>

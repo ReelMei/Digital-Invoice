@@ -69,12 +69,7 @@ export default function InvoicePage() {
       <header className="bg-cream">
         <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-3 gap-y-4 px-4 py-3 sm:px-6">
           <div className="flex items-center gap-3">
-            <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-              <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-                <path d="m12 2.5 3.5 3.5L12 9.5 8.5 6 12 2.5Zm0 12 3.5 3.5-3.5 3.5-3.5-3.5 3.5-3.5ZM2.5 12 6 8.5 9.5 12 6 15.5 2.5 12Zm12 0L18 8.5l3.5 3.5L18 15.5 14.5 12Z" />
-                <circle cx="12" cy="12" r="1.5" />
-              </svg>
-            </div>
+            <img src="/logo.svg" alt="" className="h-9 w-[45px] shrink-0 rounded-lg object-contain" />
             <div>
               <p className="text-sm font-semibold leading-tight tracking-tight">{business.name}</p>
               {business.tagline && (

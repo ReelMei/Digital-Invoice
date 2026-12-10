@@ -8,12 +8,24 @@ import authRouter from './routes/auth.js';
 import { requireAdmin } from './middleware/auth.js';
 import clientsRouter from './routes/client.js';
 import { getBusiness } from './config/business.js';
+import helmet from 'helmet';
+import rateLimit from 'express-rate-limit';
 
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
-app.use(cors());
+app.use(helmet());
+app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173' }));
+
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: 'draft-7',
+  legacyHeaders: false,
+  message: { error: 'Too many login attempts. Try again in 15 minutes.' },
+});
+app.use('/api/auth/login', loginLimiter);
 app.use(express.json());
 app.use('/api/auth', authRouter);
 app.use('/api/orders', requireAdmin, ordersRouter);

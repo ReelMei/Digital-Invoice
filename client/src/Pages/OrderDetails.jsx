@@ -129,12 +129,7 @@ export default function OrderDetailsPage() {
     <div className="min-h-screen bg-[#f7f6f0] text-ink">
       <aside className="flex items-center justify-between border-b border-line bg-white px-4 py-3 md:fixed md:inset-y-0 md:left-0 md:z-10 md:h-screen md:w-[216px] md:flex-col md:items-stretch md:border-b-0 md:border-r md:px-5 md:py-6">
         <div className="flex min-w-0 items-center gap-2.5">
-          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand text-white">
-            <svg aria-hidden="true" viewBox="0 0 24 24" className="h-5 w-5" fill="currentColor">
-              <path d="m12 2.5 3.5 3.5L12 9.5 8.5 6 12 2.5Zm0 12 3.5 3.5-3.5 3.5-3.5-3.5 3.5-3.5ZM2.5 12 6 8.5 9.5 12 6 15.5 2.5 12Zm12 0L18 8.5l3.5 3.5L18 15.5 14.5 12Z" />
-              <circle cx="12" cy="12" r="1.5" />
-            </svg>
-          </div>
+          <img src="/logo.svg" alt="" className="h-9 w-[45px] shrink-0 rounded-lg object-contain" />
           <div className="min-w-0">
             <p className="truncate text-sm font-semibold leading-tight tracking-tight">
               {business?.name || (businessError ? 'Business name unavailable' : 'Loading…')}
